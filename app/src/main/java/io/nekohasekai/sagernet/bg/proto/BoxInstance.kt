@@ -26,6 +26,7 @@ import io.nekohasekai.sagernet.fmt.plugin.renderEnvironment
 import io.nekohasekai.sagernet.fmt.plugin.sanitizedConfigFileName
 import io.nekohasekai.sagernet.fmt.shadowquic.ShadowQUICBean
 import io.nekohasekai.sagernet.fmt.shadowquic.buildShadowQUICConfig
+import io.nekohasekai.sagernet.fmt.ssh.SSHBean
 import io.nekohasekai.sagernet.fmt.trojan_go.TrojanGoBean
 import io.nekohasekai.sagernet.fmt.trojan_go.buildTrojanGoConfig
 import io.nekohasekai.sagernet.ktx.*
@@ -125,6 +126,13 @@ abstract class BoxInstance(
                         )
                     }
 
+                    is SSHBean -> {
+                        if (bean.slowDnsEnabled == true) {
+                            initPlugin("slowdns-plugin")
+                            pluginConfigs[port] = profile.type to ""
+                        }
+                    }
+
                     is HysteriaBean -> {
                         if (bean.protocolVersion == 2) {
                             initPlugin("hysteria2-plugin")
@@ -170,6 +178,35 @@ abstract class BoxInstance(
                 when {
                     externalInstances.containsKey(port) -> {
                         externalInstances[port]!!.launch()
+                    }
+
+                    bean is SSHBean && bean.slowDnsEnabled == true -> {
+                        val commands = mutableListOf(
+                            initPlugin("slowdns-plugin").path,
+                            "-socks",
+                            "-listen", "127.0.0.1:$port",
+                            "-protect-path", "protect_path",
+                            "-pubkey", bean.slowDnsPubKey.orEmpty().trim(),
+                            "-domain", bean.slowDnsNs.orEmpty().trim(),
+                        )
+                        val resolver = bean.slowDnsDns.orEmpty().trim().ifBlank { "1.1.1.1:53" }
+                        when {
+                            resolver.startsWith("doh=") -> {
+                                commands.add("-doh")
+                                commands.add(resolver.removePrefix("doh="))
+                            }
+
+                            resolver.startsWith("dot=") -> {
+                                commands.add("-dot")
+                                commands.add(resolver.removePrefix("dot="))
+                            }
+
+                            else -> {
+                                commands.add("-udp")
+                                commands.add(resolver)
+                            }
+                        }
+                        processes.start(commands)
                     }
 
                     XrayConfigBuilder.shouldUseXrayPlugin(profile) -> {

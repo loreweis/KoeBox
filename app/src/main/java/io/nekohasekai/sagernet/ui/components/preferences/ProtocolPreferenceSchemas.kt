@@ -859,6 +859,16 @@ object ProtocolPreferenceSchemas {
                 PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SSH_KEX_ALGORITHM, title = PrefText.Literal("SSH KEX Algorithm"), icon = Icons.Rounded.Key, summary = null, defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
             ),
         ),
+        PrefSectionSpec(
+            key = null,
+            title = PrefText.Literal("SlowDNS"),
+            items = listOf(
+                PrefFieldSpec(type = PrefFieldType.SWITCH, key = Key.SLOWDNS_ENABLED, title = PrefText.Literal("Enable SlowDNS"), icon = Icons.Rounded.Bolt, summary = PrefText.Literal("Tunnel koneksi SSH melalui DNS (dnstt)"), defaultValue = "false", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SLOWDNS_NS, title = PrefText.Literal("NS Domain"), icon = Icons.Rounded.Dns, summary = PrefText.Literal("Contoh: ns-hc-ten.duduls.my.id"), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SLOWDNS_PUBKEY, title = PrefText.Literal("Public Key"), icon = Icons.Rounded.VpnKey, summary = PrefText.Literal("Server public key (hex)"), defaultValue = "", entriesRes = null, entryValuesRes = null, dependency = null),
+                PrefFieldSpec(type = PrefFieldType.EDIT_TEXT, key = Key.SLOWDNS_DNS, title = PrefText.Literal("DNS Resolver"), icon = Icons.Rounded.SettingsInputComponent, summary = PrefText.Literal("IP:port, atau doh=https://... / dot=host:853"), defaultValue = "1.1.1.1:53", entriesRes = null, entryValuesRes = null, dependency = null),
+            ),
+        ),
     )
 
     val StandardV2Ray: List<PrefSectionSpec> = listOf(

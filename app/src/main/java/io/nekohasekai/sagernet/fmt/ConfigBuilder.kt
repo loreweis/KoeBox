@@ -634,6 +634,22 @@ fun buildConfig(
                     }
                 }
 
+                // SlowDNS: run the plugin as a local SOCKS proxy and dial SSH through it.
+                if (bean is SSHBean && bean.slowDnsEnabled == true) {
+                    val slowDnsPort = mkPort()
+                    externalChainMap[slowDnsPort] = proxyEntity
+                    val slowDnsTag = "$tagOut-slowdns"
+                    outbounds.add(
+                        Outbound_SocksOptions().apply {
+                            type = "socks"
+                            tag = slowDnsTag
+                            server = LOCALHOST
+                            server_port = slowDnsPort
+                        },
+                    )
+                    currentOutbound._hack_config_map["detour"] = slowDnsTag
+                }
+
                 // internal & external
                 currentOutbound.apply {
                     val grpDns = groupOutboundDnsMap.getOrPut(proxyEntity.groupId) {

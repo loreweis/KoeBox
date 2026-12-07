@@ -98,6 +98,7 @@ object PluginManager {
             "mieru-plugin" -> soIfExist("libmieru.so")
             "shadowquic-plugin" -> soIfExist("libshadowquic.so")
             "xray-plugin" -> soIfExist("libxray.so")
+            "slowdns-plugin" -> soIfExist("libslowdns.so")
             else -> null
         }
     }

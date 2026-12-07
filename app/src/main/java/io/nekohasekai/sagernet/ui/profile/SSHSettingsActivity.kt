@@ -19,6 +19,10 @@ class SSHSettingsActivity : ProfileSettingsActivity<SSHBean>() {
         add(PreferenceBinding(Type.Text, Key.SSH_CIPHER))
         add(PreferenceBinding(Type.Text, Key.SSH_MAC))
         add(PreferenceBinding(Type.Text, Key.SSH_KEX_ALGORITHM))
+        add(PreferenceBinding(Type.Bool, Key.SLOWDNS_ENABLED))
+        add(PreferenceBinding(Type.Text, Key.SLOWDNS_NS))
+        add(PreferenceBinding(Type.Text, Key.SLOWDNS_PUBKEY))
+        add(PreferenceBinding(Type.Text, Key.SLOWDNS_DNS))
     }
 
     override fun SSHBean.init() {
@@ -62,9 +66,11 @@ class SSHSettingsActivity : ProfileSettingsActivity<SSHBean>() {
 
     override fun isPreferenceVisible(key: String, store: ComposePreferenceStore): Boolean {
         val authType = store.getString(Key.SERVER_AUTH_TYPE, "0").toIntOrNull() ?: 0
+        val slowDnsEnabled = store.getBoolean(Key.SLOWDNS_ENABLED, false)
         return when (key) {
             Key.SERVER_PASSWORD -> authType == SSHBean.AUTH_TYPE_PASSWORD
             Key.SERVER_PRIVATE_KEY, Key.SERVER_PASSWORD1 -> authType == SSHBean.AUTH_TYPE_PRIVATE_KEY
+            Key.SLOWDNS_NS, Key.SLOWDNS_PUBKEY, Key.SLOWDNS_DNS -> slowDnsEnabled
             else -> true
         }
     }

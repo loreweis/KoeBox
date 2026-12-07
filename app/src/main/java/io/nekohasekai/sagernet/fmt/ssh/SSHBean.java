@@ -25,6 +25,10 @@ public class SSHBean extends AbstractBean {
     public String sshCipher;
     public String sshMac;
     public String sshKexAlgorithm;
+    public Boolean slowDnsEnabled;
+    public String slowDnsNs;
+    public String slowDnsPubKey;
+    public String slowDnsDns;
 
     @Override
     public void initializeDefaultValues() {
@@ -41,11 +45,15 @@ public class SSHBean extends AbstractBean {
         if (sshCipher == null) sshCipher = "";
         if (sshMac == null) sshMac = "";
         if (sshKexAlgorithm == null) sshKexAlgorithm = "";
+        if (slowDnsEnabled == null) slowDnsEnabled = false;
+        if (slowDnsNs == null) slowDnsNs = "";
+        if (slowDnsPubKey == null) slowDnsPubKey = "";
+        if (slowDnsDns == null) slowDnsDns = "1.1.1.1:53";
     }
 
     @Override
     public void serialize(ByteBufferOutput output) {
-        output.writeInt(1);
+        output.writeInt(2);
         super.serialize(output);
         output.writeString(username);
         output.writeInt(authType);
@@ -64,6 +72,10 @@ public class SSHBean extends AbstractBean {
         output.writeString(sshCipher);
         output.writeString(sshMac);
         output.writeString(sshKexAlgorithm);
+        output.writeBoolean(slowDnsEnabled != null && slowDnsEnabled);
+        output.writeString(slowDnsNs == null ? "" : slowDnsNs);
+        output.writeString(slowDnsPubKey == null ? "" : slowDnsPubKey);
+        output.writeString(slowDnsDns == null ? "" : slowDnsDns);
     }
 
     @Override
@@ -89,6 +101,16 @@ public class SSHBean extends AbstractBean {
             sshMac = input.readString();
             sshKexAlgorithm = input.readString();
         }
+        if (version >= 2) {
+            slowDnsEnabled = input.readBoolean();
+            slowDnsNs = input.readString();
+            slowDnsPubKey = input.readString();
+            slowDnsDns = input.readString();
+        }
+        if (slowDnsEnabled == null) slowDnsEnabled = false;
+        if (slowDnsNs == null) slowDnsNs = "";
+        if (slowDnsPubKey == null) slowDnsPubKey = "";
+        if (slowDnsDns == null) slowDnsDns = "1.1.1.1:53";
     }
 
     @NotNull
